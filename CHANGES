@@ -1,3 +1,7 @@
+0.0.8 2026-12-19
+  - fix empty response from loopup, sending arrays, and accept-lang
+  - uri encoding of special chars in params
+
 0.0.7 2025-01-28
    - lookup
    - status
