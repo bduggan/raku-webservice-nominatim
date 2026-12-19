@@ -15,7 +15,7 @@ jobs:
         os:
           - ubuntu-latest
         raku-version:
-          - '2026.10'
+          - '2026.09'
           - 'latest'
     runs-on: ${{ matrix.os }}
     steps:
