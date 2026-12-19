@@ -94,7 +94,7 @@ multi method search($query,
 
     given $query {
       when Str {
-        %query<q> = $query;
+        %query<q> = $query.trans: <& #> => ['and', ' '];
       }
       when Hash {
         if $query.keys ⊈ <amenity street city county state country postalcode> {
