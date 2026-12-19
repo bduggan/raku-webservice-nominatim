@@ -4,7 +4,7 @@ use WebService::Nominatim;
 use HTTP::Tiny;
 
 use Test;
-plan 3;
+plan 4;
 
 my \n = WebService::Nominatim.new;
 
@@ -24,3 +24,6 @@ ok n.status, 'status is true';
 
 like $args[1], /'format=json'/, 'format is json';
 
+
+n.lookup('R62422', accept-language => 'fr');
+like $args[1], /'accept-language=fr'/, 'lookup accepts a language';

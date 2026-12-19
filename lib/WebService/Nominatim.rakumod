@@ -23,7 +23,7 @@ subset FeatureTypes of Str where <country state city settlement>.any;
 sub mkv($value) {
   return '' unless defined $value;
   return $value.Int if $value ~~ Bool;
-  return $value.join(',') if $value ~~ Array;
+  return $value.join(',') if $value ~~ Positional;
   return $value;
 }
 
@@ -47,7 +47,7 @@ method get($path, :%query, Bool :$parse-json = True) {
   my $res = $response<content>.decode;
   return $res unless $parse-json;
   my $json = try from-json($res);
-  return $json if $json;
+  return $json with $json;
   return $res;
 }
 
@@ -113,7 +113,7 @@ multi method lookup(
   :$format,
   Bool :$addressdetails,
   Bool :$extratags,
-  Bool :$accept-language,
+  :$accept-language,
   Bool :$polygon_geojson,
   Bool :$polygon_kml,
   Bool :$polygon_svg,
@@ -140,7 +140,7 @@ multi method lookup($osm_ids,
   Bool :$raw = False,
   Bool :$addressdetails,
   Bool :$extratags,
-  Bool :$accept-language,
+  :$accept-language,
   Bool :$polygon_geojson,
   Bool :$polygon_kml,
   Bool :$polygon_svg,

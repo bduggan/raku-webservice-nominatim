@@ -4,16 +4,17 @@ use WebService::Nominatim;
 use HTTP::Tiny;
 
 use Test;
-plan 4;
+plan 6;
 
 my \n = WebService::Nominatim.new;
 
 my $args;
+my $content = 'hi';
 
 HTTP::Tiny.^find_method('get').wrap:
   -> |args {
     $args = args;
-    { content => 'hi'.encode, status => 200 }
+    { content => $content.encode, status => 200 }
 };
 
 n.search('Eiffel Tower');
@@ -30,3 +31,9 @@ n.search: { street => '1 A & B St #4', city => 'C+D' };
 
 like $args[1], /'street=1%20A%20%26%20B%20St%20%234'/, 'structured values are encoded';
 like $args[1], /'city=C%2BD'/, 'plus sign is encoded';
+
+n.search: 'Grand Place', countrycodes => <GB BE>;
+like $args[1], /'countrycodes=GB%2CBE'/, 'lists are joined with commas';
+
+$content = '[]';
+is n.search('nowhere').elems, 0, 'no results gives an empty list';
