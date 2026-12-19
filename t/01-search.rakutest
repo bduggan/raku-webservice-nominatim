@@ -4,7 +4,7 @@ use WebService::Nominatim;
 use HTTP::Tiny;
 
 use Test;
-plan 1;
+plan 4;
 
 my \n = WebService::Nominatim.new;
 
@@ -20,3 +20,13 @@ n.search('Eiffel Tower');
 
 like $args[1], /Eiffel/, 'Eiffel is in the url';
 
+
+n.search('Tom & Jerry #4');
+
+# the whole string should end up in q: a bare & ends the parameter, a bare # ends the query
+like $args[1], /'q=Tom' <-[&#]>* 'Jerry' <-[&#]>* '4'/, 'special characters stay within the q parameter';
+
+n.search: { street => '1 A & B St #4', city => 'C+D' };
+
+like $args[1], /'street=1%20A%20%26%20B%20St%20%234'/, 'structured values are encoded';
+like $args[1], /'city=C%2BD'/, 'plus sign is encoded';

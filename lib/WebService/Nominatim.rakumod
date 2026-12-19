@@ -32,15 +32,9 @@ method get($path, :%query, Bool :$parse-json = True) {
   %query<dedupe> = $_ with $.dedupe;
   %query<debug> = $_ with $.debug;
 
-  my $url = uri_encode(
-    $.url
-    ~ $path
-    ~ '?'
-    ~ %query.map({
-      defined(.value)
-      ?? ( .key ~ '=' ~ mkv(.value) )
-      !! Empty
-    }).join('&') );
+  my $url = $.url ~ $path ~ '?' ~ %query.grep(*.value.defined).map({
+    .key ~ '=' ~ uri_encode_component(~mkv(.value))
+  }).join('&');
 
   trace "GET $url";
 
@@ -94,7 +88,7 @@ multi method search($query,
 
     given $query {
       when Str {
-        %query<q> = $query.trans: <& #> => ['and', ' '];
+        %query<q> = $query;
       }
       when Hash {
         if $query.keys ⊈ <amenity street city county state country postalcode> {
