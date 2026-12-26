@@ -91,7 +91,7 @@ multi method search($query,
         %query<q> = $query;
       }
       when Hash {
-        if $query.keys ⊈ <amenity street city county state country postalcode> {
+        unless $query.keys ⊆ <amenity street city county state country postalcode> {
           warning "some query parameters not recognized: { $query.keys.join(', ') }";
         }
         %query.push: $query.kv;
@@ -150,7 +150,7 @@ multi method lookup($osm_ids,
   my $parse-json = !$raw && (!$format || $format.contains('json'));
   my %query = (
     :$osm_ids,
-    :$format
+    :$format,
     :$addressdetails,
     :$extratags,
     :$accept-language,
